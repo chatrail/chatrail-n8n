@@ -3,7 +3,7 @@
 n8n nodes for [ChatRail](https://www.chatrail.dev), a WhatsApp API for developers. Send WhatsApp messages from a number you already have, check whether numbers are on WhatsApp, and start workflows when a customer replies.
 
 - **ChatRail**: send messages, look up a message's delivery status, check numbers and list your connected numbers.
-- **ChatRail Trigger**: start a workflow on WhatsApp events such as an incoming message, a delivery update or a number disconnecting. Every event is signature-checked.
+- **ChatRail Trigger**: start a workflow on WhatsApp events such as an incoming message, a delivery update or a number disconnecting. Every event is [signature-checked](https://www.chatrail.dev/guides/verify-whatsapp-webhook-signature).
 
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Example workflows](#example-workflows) · [Troubleshooting](#troubleshooting) · [Compatibility](#compatibility) · [Resources](#resources)
 
@@ -14,7 +14,7 @@ Follow the [community nodes installation guide](https://docs.n8n.io/integrations
 ## Credentials
 
 1. Sign up at [chatrail.dev](https://www.chatrail.dev). The free Sandbox includes 500 messages a month.
-2. Pair a WhatsApp number in the dashboard by scanning a QR code or entering a pairing code.
+2. Pair a WhatsApp number in the dashboard by [scanning a QR code or entering a pairing code](https://www.chatrail.dev/guides/link-whatsapp-pairing-code).
 3. Create an API key under **API keys** with the scopes you need:
    - `messages:write` to send messages
    - `messages:read` to get messages and check numbers
@@ -27,12 +27,12 @@ The key belongs to one workspace and can act on everything in it, so treat it li
 
 ### Message
 
-- **Send**: send text, or media from a public HTTPS URL, from a connected number.
-  - **Context** attaches the data behind an alert (an order, a booking). When the customer replies, the reply is matched back to it, and ChatRail's optional AI replies can answer follow-up questions from it.
+- **Send**: send text, or [media from a public HTTPS URL](https://www.chatrail.dev/guides/send-whatsapp-media), from a connected number.
+  - **Context** attaches the data behind an alert (an order, a booking). When the customer replies, the reply is matched back to it, and ChatRail's optional [AI replies](https://www.chatrail.dev/context-aware-ai-replies) can answer follow-up questions from it.
   - **Metadata** is your own reference data. It comes back on webhooks and is never sent to WhatsApp.
   - **Send At** schedules the message.
   - **Reply To Message ID** quotes an earlier message in the same chat.
-  - Each item gets an idempotency key, so n8n's *Retry On Fail* can't send the same message twice. Set your own key under **Additional Fields** to deduplicate across executions.
+  - Each item gets an idempotency key, so n8n's *Retry On Fail* [can't send the same message twice](https://www.chatrail.dev/guides/prevent-duplicate-whatsapp-messages). Set your own key under **Additional Fields** to deduplicate across executions.
 - **Get**: get a message and its current delivery status, for example `sent`, `delivered`, `read` or `failed`, with the reason when it failed.
 
 A successful send means ChatRail has accepted and queued the message. It doesn't yet mean WhatsApp has delivered it. Use **Get**, or the trigger's delivery events, to follow the status.
@@ -86,8 +86,9 @@ Each event has the same envelope:
 
 - **Order update with follow-up answers:** a Shopify or WooCommerce trigger feeds **ChatRail → Message → Send**, with the order as **Context**. Customers' questions about that order are matched back to it automatically.
 - **Route replies to your team:** **ChatRail Trigger** on `message.received` feeds a Slack or email node.
-- **Know when a number drops:** **ChatRail Trigger** on `connection.disconnected` sends you an alert, so you can re-pair before messages pile up.
+- **Know when a number drops:** **ChatRail Trigger** on `connection.disconnected` sends you an alert, so you can [re-pair](https://www.chatrail.dev/guides/reconnect-whatsapp-linked-device) before messages pile up.
 - **Clean a contact before sending:** **ChatRail → Number → Check**, then an IF node on `registered`.
+- **Save group photos to Google Drive:** the [media-to-cloud-storage tutorial](https://www.chatrail.dev/tutorials/whatsapp-media-to-cloud-storage) walks through it, with workflow files you can import.
 
 Two ready-to-import workflows are in [`examples/`](examples): one sends, checks and looks up messages, and one reacts to incoming events. In n8n, choose **Import from File**, then pick your ChatRail credential and connection in each node.
 
@@ -98,7 +99,7 @@ More patterns are in the [ChatRail n8n guide](https://www.chatrail.dev/integrati
 - **The trigger never fires:** ChatRail can only deliver to a public HTTPS address. A self-hosted n8n on `localhost` or a private network won't receive events. Check the webhook endpoint the trigger created in the ChatRail dashboard, under Webhooks. Its delivery log shows each attempt and its response.
 - **Activating the trigger fails with 402:** limiting the trigger to one **Connection** needs a plan with more than one connection. Leave **Connection** empty to receive events from every number.
 - **Number checks return 429, or `reason: minute_limit` or `daily_limit`:** lookups are limited to protect your number (10 a minute, and 30 a day on Sandbox). Answers from the last 24 hours are reused and don't count, so wait and try again.
-- **A send returns 409:** the connection isn't ready, usually because the WhatsApp number needs pairing again. Re-pair it in the dashboard.
+- **A send returns 409:** the connection isn't ready, usually because the WhatsApp number [needs pairing again](https://www.chatrail.dev/blog/avoid-whatsapp-ban). Re-pair it in the dashboard.
 - **401 or 403:** check the credential's API key and that it has the scopes listed under [Credentials](#credentials).
 
 ## Compatibility
@@ -110,6 +111,8 @@ Built with the `n8n-node` CLI against n8n Nodes API version 1.
 - [ChatRail documentation](https://www.chatrail.dev/docs)
 - [API reference](https://www.chatrail.dev/api-reference)
 - [Webhook events and signatures](https://www.chatrail.dev/webhooks)
+- [Pricing](https://www.chatrail.dev/pricing)
+- [ChatRail and other WhatsApp APIs compared](https://www.chatrail.dev/compare)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 
 ChatRail connects through WhatsApp Linked Devices. It isn't affiliated with or endorsed by Meta or WhatsApp.
